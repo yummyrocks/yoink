@@ -22,7 +22,6 @@ function App() {
         Images: id has "-attachments"
         Bottom bar: @container
         image: img with src
-        user: <\a>
       </div>
       <h1>WXT + React</h1>
       <div className="card">
