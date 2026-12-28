@@ -15,7 +15,6 @@ export default defineContentScript({
           const twitterHandle = Array.from(spanLists).find((elements) => {
             return elements.textContent.trim().startsWith("@");
           });
-  
           return twitterHandle?.textContent
       }
     }
@@ -33,8 +32,20 @@ export default defineContentScript({
       return imgSourceArr
     }
 
-    function appendDownloadButton(post: HTMLElement){
-
+    function appendDownloadButton(post: HTMLElement, handle:string, imgSource: string[]){
+      
+      function handleClick(twtHandle=handle, imgSources=imgSource){
+        for (const src of imgSource) {
+          const fileExtension = new URL(src).searchParams.get("format")
+          const randomName = (new URL(src).pathname.split("/"))[2]
+          browser.runtime.sendMessage({
+            type:"SAVE_FILE",
+            fileName:`${handle} ${randomName}`,
+            src,
+            fileExtension
+          })
+        }
+      }
 
       if(!(post.querySelector('#yoink-button'))){
         const downloadContainer = document.createElement('div');
@@ -45,7 +56,7 @@ export default defineContentScript({
         downloadButton.className="transition-colors hover:text-brand text-primary h-9 px-2.5 [&>:first-child]:size-[18.75px]"
         downloadContainer.className="min-w-0"
         downloadButton.addEventListener("click", ()=>{
-          // download logic here
+          handleClick()
         })
         downloadButton.innerHTML = `
         <svg
@@ -74,12 +85,10 @@ export default defineContentScript({
         const imgSource = getImgSource(post)
         if(imgSource.length > 0){
           const handle = getHandle(post);
-          appendDownloadButton(post);
-          console.log(handle)
-          console.log(imgSource)
-          return { handle, imgSource }
+          if (handle) {
+            appendDownloadButton(post, handle, imgSource);
+          } 
         }
-        return null
     }
 
     const observer = new MutationObserver((mutations) => {
