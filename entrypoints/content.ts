@@ -2,9 +2,10 @@ import { createElement } from "react";
 
 export default defineContentScript({
   matches: ["https://x.com/*"],
+  runAt:"document_start",
   main() {
     
-    function getHandle(post: HTMLLIElement){
+    function getHandle(post: HTMLElement){
       const accountHeader = post.querySelector(
           'div[class^="@container/post"]',
       );
@@ -19,86 +20,88 @@ export default defineContentScript({
       }
     }
   
-    function getImgSource(post:HTMLLIElement){
+    function getImgSource(post:HTMLElement){
       const postAttachments = post.querySelector('div[id$="-attachments"]');
       const imgSources = postAttachments?.querySelectorAll("img");
       const imgSourceArr = []
       if(imgSources){
         for (const imgSource of imgSources){
-          if(imgSource.src.includes("video_thumb")) continue
+          if(imgSource.src.includes("video_thumb") || imgSource.src.includes("profile") ) continue
           imgSourceArr.push(imgSource.src)
         }
-
       }
-
       return imgSourceArr
     }
 
-    function appendDownloadButton(post: HTMLLIElement){
+    function appendDownloadButton(post: HTMLElement){
 
-      const downloadContainer = document.createElement('div');
-      const actionsContainer = post.querySelector('div[id$="-counts"]')
-      const downloadButton = document.createElement('button');
-      downloadButton.type = "button"
-      downloadButton.addEventListener("click", ()=>{
-        // download logic here
-      })
-      downloadButton.innerHTML = `
-      <svg
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-        <polyline points="7 10 12 15 17 10" />
-        <line x1="12" y1="15" x2="12" y2="3" />
-      </svg>
-      `
-      downloadContainer.append(downloadButton)
-      actionsContainer?.append(downloadContainer)
+
+      if(!(post.querySelector('#yoink-button'))){
+        const downloadContainer = document.createElement('div');
+        const actionsContainer = post.querySelector('div[id$="-counts"]')
+        const downloadButton = document.createElement('button');
+        downloadButton.type = "button"
+        downloadButton.id="yoink-button"
+        downloadButton.className="transition-colors hover:text-brand text-primary h-9 px-2.5 [&>:first-child]:size-[18.75px]"
+        downloadContainer.className="min-w-0"
+        downloadButton.addEventListener("click", ()=>{
+          // download logic here
+        })
+        downloadButton.innerHTML = `
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 2 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        `
+        downloadContainer.append(downloadButton)
+        actionsContainer?.append(downloadContainer)
+  
+      }
 
     }
 
-    const posts = document.querySelectorAll<HTMLLIElement>(
-      'li[data-key^="tweet-"]',
-    );
-
-
-
-    if (posts) {
-      for (const post of posts) {
-        const handle = getHandle(post);
+    function addYoink(post: HTMLElement){
         const imgSource = getImgSource(post)
-        appendDownloadButton(post);
-        console.log(handle);
-        console.log(imgSource);
-      }
+        if(imgSource.length > 0){
+          const handle = getHandle(post);
+          appendDownloadButton(post);
+          console.log(handle)
+          console.log(imgSource)
+          return { handle, imgSource }
+        }
+        return null
     }
 
     const observer = new MutationObserver((mutations) => {
       for (const mutation of mutations) {
-        for (const node of mutation.addedNodes) {
-          if (!(node instanceof HTMLElement)) continue;
+        if (mutation.addedNodes.length > 0) {
+          for (const node of mutation.addedNodes) {
+            if (!(node instanceof HTMLElement)) continue;
+            const post = node.closest<HTMLElement>('li[data-key^="tweet-"]')
+            
+            let saved: ReturnType <typeof addYoink>
 
-          if (node.matches("li")) {
-            const post = node
-
-            const handle = getHandle(post);
-            const imgSource= getImgSource(post);
-            console.log(handle);
-            console.log(imgSource);
-
+            if (!post) {
+              for (const post of node.querySelectorAll<HTMLElement>('li[data-key^="tweet-"]')) {
+                saved = addYoink(post);
+              }
+            } else { saved = addYoink(post); }
           }
         }
       }
     });
 
-    observer.observe(document.body, {
+    observer.observe(document.documentElement, {
       childList: true,
       subtree: true,
     });
