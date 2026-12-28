@@ -21,42 +21,62 @@ export default defineContentScript({
   
     function getImgSource(post:HTMLLIElement){
       const postAttachments = post.querySelector('div[id$="-attachments"]');
-      const imgSource = postAttachments?.querySelector("img");
-      if(imgSource?.src.includes("video_thumb")) return null
-      console.log(imgSource?.src)
-      return imgSource?.src;
+      const imgSources = postAttachments?.querySelectorAll("img");
+      const imgSourceArr = []
+      if(imgSources){
+        for (const imgSource of imgSources){
+          if(imgSource.src.includes("video_thumb")) continue
+          imgSourceArr.push(imgSource.src)
+        }
+
+      }
+
+      return imgSourceArr
+    }
+
+    function appendDownloadButton(post: HTMLLIElement){
+
+      const downloadContainer = document.createElement('div');
+      const actionsContainer = post.querySelector('div[id$="-counts"]')
+      const downloadButton = document.createElement('button');
+      downloadButton.type = "button"
+      downloadButton.addEventListener("click", ()=>{
+        // download logic here
+      })
+      downloadButton.innerHTML = `
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="7 10 12 15 17 10" />
+        <line x1="12" y1="15" x2="12" y2="3" />
+      </svg>
+      `
+      downloadContainer.append(downloadButton)
+      actionsContainer?.append(downloadContainer)
+
     }
 
     const posts = document.querySelectorAll<HTMLLIElement>(
       'li[data-key^="tweet-"]',
     );
 
-    const downloadContianer = document.createElement('div');
-    const downloadButton = document.createElement('button');
-    downloadButton.type = "button"
-    downloadButton.addEventListener("click", ()=>{
-      // download logic here
-    })
-    downloadButton.innerHTML = `
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <polyline points="7 10 12 15 17 10" />
-      <line x1="12" y1="15" x2="12" y2="3" />
-    </svg>
-    `
+
+
     if (posts) {
       for (const post of posts) {
         const handle = getHandle(post);
         const imgSource = getImgSource(post)
+        appendDownloadButton(post);
+        console.log(handle);
+        console.log(imgSource);
       }
     }
 
@@ -70,6 +90,8 @@ export default defineContentScript({
 
             const handle = getHandle(post);
             const imgSource= getImgSource(post);
+            console.log(handle);
+            console.log(imgSource);
 
           }
         }
