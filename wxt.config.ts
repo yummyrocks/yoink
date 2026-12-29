@@ -8,7 +8,7 @@ export default defineConfig({
     plugins: [tailwindcss()],
   }),
   manifest: {
-    permissions: ['downloads'],
+    permissions: ['downloads', 'storage'],
     icons:{
       16: "icon/yoink-16.webp",
       32: "icon/yoink-32.webp",
