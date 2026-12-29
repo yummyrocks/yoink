@@ -1,19 +1,23 @@
-import { isAuthorSortedStore, alwaysSaveAsStore } from "@/lib/utils";
+import { isAuthorSortedStore, alwaysSaveAsStore, parseFilenameTemplate, filenameTemplateStore} from "@/lib/utils";
 
 
 export default defineBackground(() => {
   browser.runtime.onMessage.addListener(async({type, imgId, handle, src, fileExtension})=>{
+    
     const isAuthorSorted = await isAuthorSortedStore.getValue()
     let alwaysSaveAs = await alwaysSaveAsStore.getValue()
-    let fileName=`${handle} ${imgId}.${fileExtension}`
+    const filenameTemplate = await filenameTemplateStore.getValue()
+    let fileName= parseFilenameTemplate(filenameTemplate, handle, imgId)
     if (isAuthorSorted) {
-      fileName = `${handle}/${imgId}.${fileExtension}`
+      fileName = `${handle}/${imgId}`
       alwaysSaveAs = false
     }
+    
+    
     if (type === "SAVE_FILE") {
     await browser.downloads.download({
       url: src,
-      filename:fileName,
+      filename:`${fileName}.${fileExtension}`,
       saveAs: alwaysSaveAs
     });
   }

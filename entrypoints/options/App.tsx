@@ -5,6 +5,7 @@ import { isAuthorSortedStore, alwaysSaveAsStore } from "@/lib/utils"
 export default function App(){
   const [isAuthorSorted, setAuthorSorted]=useState(false)
   const [alwaysSaveAs, setAlwaySaveAs]=useState(true)
+  
 
   useEffect(()=>{
     isAuthorSortedStore.getValue().then((value)=>{
@@ -20,7 +21,10 @@ export default function App(){
       <div className="mx-5 my-2">
         <div className="flex flex-row justify-between p-2">
           <div className="flex flex-col">
-            Sort images into folders based on Author
+            <span className="font-semibold">
+              Sort images into folders based on Author
+            </span>
+            
             <span className="text-sm">Will save in your browser's default Downloads folder</span>
           </div>
           <div>
@@ -32,7 +36,9 @@ export default function App(){
         </div>
         <div className="flex flex-row justify-between p-2">
           <div className="flex flex-col">
-            Always open file picker dialog
+            <span className="font-semibold">
+              Always open file picker dialog
+            </span>
           </div>
           <div>
             <Switch
