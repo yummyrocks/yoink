@@ -2,6 +2,9 @@
   "extends": "./.wxt/tsconfig.json",
   "compilerOptions": {
     "allowImportingTsExtensions": true,
+    "moduleResolution": "bundler",
+    "resolvePackageJsonImports": true,
+    "paths": { "@/*": ["./*"] },
     "jsx": "react-jsx"
   }
 }
