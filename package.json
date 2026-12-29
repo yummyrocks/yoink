@@ -1,8 +1,8 @@
 {
-  "name": "wxt-react-starter",
-  "version": "0.0.0",
+  "name": "yoink",
+  "version": "0.1.0",
   "private": true,
-  "description": "manifest.json description",
+  "description": "Twitter image downloader, with the author's handle in the filename",
   "type": "module",
   "scripts": {
     "dev": "wxt",
