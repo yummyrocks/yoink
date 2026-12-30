@@ -34,9 +34,9 @@ export default function App(){
   }
 
   return(
-    <div className="bg-amber-200">
+    <div className="bg-amber-200 max-w-200 mx-auto">
       <div className="mx-5 my-2">
-        <div className="flex flex-row justify-between p-2">
+        <div className="flex flex-row items-center justify-between p-2">
           <div className="flex flex-col">
             <span className="font-semibold">
               Sort images into folders based on Author
@@ -46,6 +46,7 @@ export default function App(){
           </div>
           <div>
             <Switch
+            className="scale-140"
             checked={isAuthorSorted}
             onCheckedChange={(checked)=>{
               setAuthorSorted(checked);
@@ -54,7 +55,7 @@ export default function App(){
             />
           </div>
         </div>
-        <div className="flex flex-row justify-between p-2">
+        <div className="flex flex-row items-center justify-between p-2">
           <div className="flex flex-col">
             <span className="font-semibold">
               Always open file picker dialog
@@ -65,6 +66,7 @@ export default function App(){
           </div>
           <div>
             <Switch
+            className="scale-140"
             disabled={isAuthorSorted}
             checked={isAuthorSorted ? false : alwaysSaveAs}
             onCheckedChange={(checked)=>{
@@ -74,14 +76,15 @@ export default function App(){
             />
           </div>
         </div>
-        <form action="" className="px-2 py-5 flex flex-row justify-between p-2">
-          <div className="flex flex-col max-h-10">
-            <span>$handle = Twitter Author's Handle </span>
-            <span>$imgid = Unique Image Id from twitter</span>
+        <form action="" className="px-2 py-5 flex flex-row justify-between p-2 items-center">
+          <div className="flex flex-col">
+            <span className="font-semibold">Customize filename</span>
+            <span className="text-sm text-black/80">$handle = Twitter Author's Handle </span>
+            <span className="text-sm text-black/80">$imgid = Unique Image Id from twitter</span>
           </div>
           <input 
           type="text" 
-          className="bg-amber-300 p-1 rounded-md"
+          className="bg-amber-300 p-1 rounded-md max-h-10"
           value={filenameTemplate}
           onChange={(e)=>{handleTemplateChange(e.target.value)}}
           />

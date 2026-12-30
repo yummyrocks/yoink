@@ -1,1 +1,8 @@
-@import "tailwindcss";
+
+@reference "/assets/styles/globals.css";
+
+body{
+    @apply bg-amber-200;
+    
+    
+}
