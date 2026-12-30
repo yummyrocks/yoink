@@ -6,7 +6,8 @@ export default function App(){
   const [isAuthorSorted, setAuthorSorted]=useState(false)
   const [alwaysSaveAs, setAlwaySaveAs]=useState(true)
   const [filenameTemplate, setFilenameTemplate]=useState("$handle $imgid")
-  const [templateWarning, setTemplateWarning] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout>| null>(null);
+
 
   useEffect(()=>{
     isAuthorSortedStore.getValue().then((value)=>{
@@ -18,13 +19,19 @@ export default function App(){
     filenameTemplateStore.getValue().then((value)=>{
       setFilenameTemplate(value)
     })
-  })
+  },[])
 
-  useEffect(()=>{
-    if (filenameTemplate.includes("$handle") || filenameTemplate.includes("$imgid")) {
-      
+  function handleTemplateChange(newTemplate:string){
+    console.log(newTemplate)
+    setFilenameTemplate(newTemplate)
+    if(timerRef.current){
+      clearTimeout(timerRef.current)
     }
-  },[filenameTemplate])
+    timerRef.current = setTimeout(()=>{
+      filenameTemplateStore.setValue(newTemplate)
+    },500)
+
+  }
 
   return(
     <div className="bg-amber-200">
@@ -67,11 +74,16 @@ export default function App(){
             />
           </div>
         </div>
-        <form action="" className="px-2 py-5">
+        <form action="" className="px-2 py-5 flex flex-row justify-between p-2">
+          <div className="flex flex-col max-h-10">
+            <span>$handle = Twitter Author's Handle </span>
+            <span>$imgid = Unique Image Id from twitter</span>
+          </div>
           <input 
           type="text" 
           className="bg-amber-300 p-1 rounded-md"
           value={filenameTemplate}
+          onChange={(e)=>{handleTemplateChange(e.target.value)}}
           />
         </form>
       </div>

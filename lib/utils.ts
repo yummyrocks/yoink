@@ -22,3 +22,7 @@ export const isAuthorSortedStore = storage.defineItem<boolean>('local:isAuthorSo
 export const filenameTemplateStore = storage.defineItem<string>('local:filenameTemplate',{
   fallback: "$handle $imgid"
 })
+
+export const conflictActionStore = storage.defineItem<string>('local:conflictAction',{
+  fallback: "uniquify"
+})
