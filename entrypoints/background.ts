@@ -18,7 +18,8 @@ export default defineBackground(() => {
     await browser.downloads.download({
       url: src,
       filename:`${fileName}.${fileExtension}`,
-      saveAs: alwaysSaveAs
+      saveAs: alwaysSaveAs,
+      conflictAction: "prompt"
     });
   }
   })

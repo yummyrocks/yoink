@@ -1,11 +1,12 @@
 import { Switch } from "@/components/ui/switch"
 
-import { isAuthorSortedStore, alwaysSaveAsStore } from "@/lib/utils"
+import { isAuthorSortedStore, alwaysSaveAsStore, filenameTemplateStore } from "@/lib/utils"
 
 export default function App(){
   const [isAuthorSorted, setAuthorSorted]=useState(false)
   const [alwaysSaveAs, setAlwaySaveAs]=useState(true)
-  
+  const [filenameTemplate, setFilenameTemplate]=useState("$handle $imgid")
+  const [templateWarning, setTemplateWarning] = useState(false);
 
   useEffect(()=>{
     isAuthorSortedStore.getValue().then((value)=>{
@@ -14,7 +15,16 @@ export default function App(){
     alwaysSaveAsStore.getValue().then((value)=>{
       setAlwaySaveAs(value)
     })
+    filenameTemplateStore.getValue().then((value)=>{
+      setFilenameTemplate(value)
+    })
   })
+
+  useEffect(()=>{
+    if (filenameTemplate.includes("$handle") || filenameTemplate.includes("$imgid")) {
+      
+    }
+  },[filenameTemplate])
 
   return(
     <div className="bg-amber-200">
@@ -30,7 +40,10 @@ export default function App(){
           <div>
             <Switch
             checked={isAuthorSorted}
-            onCheckedChange={(checked)=>{setAuthorSorted(checked);isAuthorSortedStore.setValue(checked)}}
+            onCheckedChange={(checked)=>{
+              setAuthorSorted(checked);
+              isAuthorSortedStore.setValue(checked)
+            }}
             />
           </div>
         </div>
@@ -39,16 +52,27 @@ export default function App(){
             <span className="font-semibold">
               Always open file picker dialog
             </span>
+            <span className="text-sm">
+              Always disbled if Author Sorted is enabled
+            </span>
           </div>
           <div>
             <Switch
-            checked={alwaysSaveAs}
-            onCheckedChange={(checked)=>{setAlwaySaveAs(checked);alwaysSaveAsStore.setValue(checked)}}
+            disabled={isAuthorSorted}
+            checked={isAuthorSorted ? false : alwaysSaveAs}
+            onCheckedChange={(checked)=>{
+              setAlwaySaveAs(checked)
+              alwaysSaveAsStore.setValue(checked)
+            }}
             />
           </div>
         </div>
         <form action="" className="px-2 py-5">
-          <input type="text" className="bg-amber-300 p-1 rounded-md"/>
+          <input 
+          type="text" 
+          className="bg-amber-300 p-1 rounded-md"
+          value={filenameTemplate}
+          />
         </form>
       </div>
     </div>
