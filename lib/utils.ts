@@ -15,14 +15,19 @@ export function parseFilenameTemplate(template:string, handle:string, imgId:stri
 export const alwaysSaveAsStore = storage.defineItem<boolean>('local:alwaysSaveAs',{
   fallback: true
 })
+
+export const trimHandleStore = storage.defineItem<boolean>('local:trimHandle',{
+  fallback: false
+})
+
 export const isAuthorSortedStore = storage.defineItem<boolean>('local:isAuthorSorted',{
-  fallback: true
+  fallback: false
 })
 
 export const filenameTemplateStore = storage.defineItem<string>('local:filenameTemplate',{
   fallback: "$handle $imgid"
 })
 
-export const conflictActionStore = storage.defineItem<string>('local:conflictAction',{
+export const conflictActionStore = storage.defineItem<"uniquify" | "prompt" | "overwrite">('local:conflictAction',{
   fallback: "uniquify"
 })

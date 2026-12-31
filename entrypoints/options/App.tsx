@@ -1,13 +1,27 @@
 import { Switch } from "@/components/ui/switch"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Label } from "@/components/ui/label"
 
-import { isAuthorSortedStore, alwaysSaveAsStore, filenameTemplateStore } from "@/lib/utils"
+import { 
+  isAuthorSortedStore, 
+  alwaysSaveAsStore, 
+  filenameTemplateStore, 
+  trimHandleStore, 
+  conflictActionStore,
+  parseFilenameTemplate 
+} from "@/lib/utils"
 
 export default function App(){
+
   const [isAuthorSorted, setAuthorSorted]=useState(false)
   const [alwaysSaveAs, setAlwaySaveAs]=useState(true)
+  const [trimHandle, setTrimHandle]=useState(false)
   const [filenameTemplate, setFilenameTemplate]=useState("$handle $imgid")
+  const [conflictAction, setConflictAction]=useState<"uniquify" | "prompt" | "overwrite">("uniquify")
   const timerRef = useRef<ReturnType<typeof setTimeout>| null>(null);
 
+  const handleExample = "@jojomojo"
+  const imgIdExample = "HZNuiujXIAAGXjB"
 
   useEffect(()=>{
     isAuthorSortedStore.getValue().then((value)=>{
@@ -19,7 +33,25 @@ export default function App(){
     filenameTemplateStore.getValue().then((value)=>{
       setFilenameTemplate(value)
     })
+    trimHandleStore.getValue().then((value)=>{
+      setTrimHandle(value)
+    })
+    conflictActionStore.getValue().then((value)=>{
+      setConflictAction(value)
+    })
   },[])
+
+  function buildFilename(handle:string, imgId: string){
+    if (trimHandle) {
+      handle = handle.slice(1)
+    }
+
+    let fileName= parseFilenameTemplate(filenameTemplate, handle, imgId)
+    if (isAuthorSorted) {
+      fileName = `${handle}/${imgId}`
+    }
+
+  }
 
   function handleTemplateChange(newTemplate:string){
     console.log(newTemplate)
@@ -35,7 +67,7 @@ export default function App(){
 
   return(
     <div className="bg-amber-200 max-w-200 mx-auto">
-      <div className="mx-5 my-2">
+      <div className="mx-5 my-2 flex flex-col gap-3">
         <div className="flex flex-row items-center justify-between p-2">
           <div className="flex flex-col">
             <span className="font-semibold">
@@ -76,18 +108,69 @@ export default function App(){
             />
           </div>
         </div>
+        <div className="flex flex-row items-center justify-between p-2">
+          <div className="flex flex-col">
+            <span className="font-semibold">
+              Remove @ from Handle
+            </span>
+            {/* <span className="text-sm">
+              Always disbled if Author Sorted is enabled
+            </span> */}
+          </div>
+          <div>
+            <Switch
+            className="scale-140"
+            checked={trimHandle}
+            onCheckedChange={(checked)=>{
+              setTrimHandle(checked)
+              trimHandleStore.setValue(checked)
+            }}
+            />
+          </div>
+        </div>
+        <div className="flex flex-row items-center justify-between p-2">
+          <div className="flex flex-col">
+            <span className="font-semibold">
+              Default action for conflicting filenames
+            </span>
+          </div>
+          <div>
+            <div>
+              <RadioGroup className="flex flex-row gap-4"
+                defaultValue={conflictAction} 
+                value={conflictAction} 
+                onValueChange={(value)=>{
+                  setConflictAction(value)
+                  conflictActionStore.setValue(value)
+                }}
+                >
+                <div className="flex flex-row items-center gap-2 py-2">
+                  <RadioGroupItem id="uniquify"value={"uniquify"}/>
+                  <Label htmlFor="uniquify">Uniquify</Label>
+                </div>
+                <div className="flex flex-row items-center gap-2 py-2">
+                  <RadioGroupItem value={"overwrite"} id="overwrite"/>
+                  <Label htmlFor="overwrite">Overwrite</Label>
+                </div>
+              </RadioGroup>
+            </div>
+          </div>
+        </div>
         <form action="" className="px-2 py-5 flex flex-row justify-between p-2 items-center">
           <div className="flex flex-col">
             <span className="font-semibold">Customize filename</span>
             <span className="text-sm text-black/80">$handle = Twitter Author's Handle </span>
             <span className="text-sm text-black/80">$imgid = Unique Image Id from twitter</span>
           </div>
-          <input 
-          type="text" 
-          className="bg-amber-300 p-1 rounded-md max-h-10"
-          value={filenameTemplate}
-          onChange={(e)=>{handleTemplateChange(e.target.value)}}
-          />
+          <div className="flex flex-col">
+            <input 
+            type="text" 
+            className="bg-amber-300 p-1 rounded-md max-h-10"
+            value={filenameTemplate}
+            onChange={(e)=>{handleTemplateChange(e.target.value)}}
+            />
+
+          </div>
         </form>
       </div>
     </div>

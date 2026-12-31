@@ -1,4 +1,4 @@
-import { isAuthorSortedStore, alwaysSaveAsStore, parseFilenameTemplate, filenameTemplateStore} from "@/lib/utils";
+import { isAuthorSortedStore, alwaysSaveAsStore, parseFilenameTemplate, filenameTemplateStore, trimHandleStore, conflictActionStore} from "@/lib/utils";
 
 
 export default defineBackground(() => {
@@ -7,20 +7,27 @@ export default defineBackground(() => {
     const isAuthorSorted = await isAuthorSortedStore.getValue()
     let alwaysSaveAs = await alwaysSaveAsStore.getValue()
     const filenameTemplate = await filenameTemplateStore.getValue()
+    const trimHandle = await trimHandleStore.getValue()
+    const conflictAction = await conflictActionStore.getValue()
     
-    
+
     if (type === "SAVE_FILE") {
+
+      if(trimHandle){
+        handle = handle.slice(1)
+      }
+
       let fileName= parseFilenameTemplate(filenameTemplate, handle, imgId)
       if (isAuthorSorted) {
         fileName = `${handle}/${imgId}`
         alwaysSaveAs = false
       }
-      console.log(fileName)
-        await browser.downloads.download({
+
+      await browser.downloads.download({
         url: src,
         filename:`${fileName}.${fileExtension}`,
         saveAs: alwaysSaveAs,
-        conflictAction: "uniquify"
+        conflictAction
       });
   }
   })
