@@ -13,15 +13,20 @@ import {
 
 export default function App(){
 
+  const handleExample = "@morgan"
+  const imgIdExample = "HZNuiujXIAAGXjB"
+  
+  
+  const [filenameTemplate, setFilenameTemplate]=useState("$handle $imgid")
   const [isAuthorSorted, setAuthorSorted]=useState(false)
   const [alwaysSaveAs, setAlwaySaveAs]=useState(true)
   const [trimHandle, setTrimHandle]=useState(false)
-  const [filenameTemplate, setFilenameTemplate]=useState("$handle $imgid")
   const [conflictAction, setConflictAction]=useState<"uniquify" | "prompt" | "overwrite">("uniquify")
+  const [fileNameExample, setFileNameExample] = useState(
+    parseFilenameTemplate(filenameTemplate, handleExample, imgIdExample, trimHandle, isAuthorSorted)
+  )
   const timerRef = useRef<ReturnType<typeof setTimeout>| null>(null);
-
-  const handleExample = "@jojomojo"
-  const imgIdExample = "HZNuiujXIAAGXjB"
+  
 
   useEffect(()=>{
     isAuthorSortedStore.getValue().then((value)=>{
@@ -41,20 +46,14 @@ export default function App(){
     })
   },[])
 
-  function buildFilename(handle:string, imgId: string){
-    if (trimHandle) {
-      handle = handle.slice(1)
-    }
+  useEffect(() => {
+    (filenameTemplate.includes("/") && !isAuthorSorted) && setFilenameTemplate(filenameTemplate.slice(filenameTemplate.search("/")+1))
+    
+    setFileNameExample(parseFilenameTemplate(filenameTemplate, handleExample, imgIdExample, trimHandle, isAuthorSorted))
+  }, [filenameTemplate]);
 
-    let fileName= parseFilenameTemplate(filenameTemplate, handle, imgId)
-    if (isAuthorSorted) {
-      fileName = `${handle}/${imgId}`
-    }
-
-  }
 
   function handleTemplateChange(newTemplate:string){
-    console.log(newTemplate)
     setFilenameTemplate(newTemplate)
     if(timerRef.current){
       clearTimeout(timerRef.current)
@@ -83,6 +82,9 @@ export default function App(){
             onCheckedChange={(checked)=>{
               setAuthorSorted(checked);
               isAuthorSortedStore.setValue(checked)
+              if (checked) {
+                setFilenameTemplate("$handle/" + filenameTemplate);
+              } else setFilenameTemplate(filenameTemplate.slice(filenameTemplate.search("/")+1))
             }}
             />
           </div>
@@ -92,15 +94,11 @@ export default function App(){
             <span className="font-semibold">
               Always open file picker dialog
             </span>
-            <span className="text-sm">
-              Always disbled if Author Sorted is enabled
-            </span>
           </div>
           <div>
             <Switch
             className="scale-140"
-            disabled={isAuthorSorted}
-            checked={isAuthorSorted ? false : alwaysSaveAs}
+            checked={alwaysSaveAs}
             onCheckedChange={(checked)=>{
               setAlwaySaveAs(checked)
               alwaysSaveAsStore.setValue(checked)
@@ -113,9 +111,6 @@ export default function App(){
             <span className="font-semibold">
               Remove @ from Handle
             </span>
-            {/* <span className="text-sm">
-              Always disbled if Author Sorted is enabled
-            </span> */}
           </div>
           <div>
             <Switch
@@ -124,6 +119,7 @@ export default function App(){
             onCheckedChange={(checked)=>{
               setTrimHandle(checked)
               trimHandleStore.setValue(checked)
+              setFileNameExample(parseFilenameTemplate(filenameTemplate, handleExample, imgIdExample, checked, isAuthorSorted))
             }}
             />
           </div>
@@ -167,9 +163,14 @@ export default function App(){
             type="text" 
             className="bg-amber-300 p-1 rounded-md max-h-10"
             value={filenameTemplate}
-            onChange={(e)=>{handleTemplateChange(e.target.value)}}
+            onChange={(e)=>{
+              const newTemplate = e.target.value
+              handleTemplateChange(newTemplate)
+              setFileNameExample(parseFilenameTemplate(newTemplate, handleExample, imgIdExample, trimHandle, isAuthorSorted))
+            }}
             />
-
+            <span className="text-sm">Preview:</span>
+            <span className="text-sm">{fileNameExample}</span>
           </div>
         </form>
       </div>

@@ -1,14 +1,23 @@
 export { cn } from "cn"
 import { storage } from 'wxt/utils/storage';
 
-export function parseFilenameTemplate(template:string, handle:string, imgId:string){
+export function parseFilenameTemplate(template:string, handle:string, imgId:string, trimHandle: boolean, isAuthorSorted:boolean){
+  
+  if(trimHandle){
+    handle = handle.slice(1)
+  }
+
   const values: Record<string, string> = {
     imgid: imgId,
     handle: handle
   }
-  const filename = template.replace(/\$(\w+)/g, (fullMatch, key) => {
+
+  let filename = template.replace(/\$(\w+)/g, (fullMatch, key) => {
     return values[key] ?? fullMatch;
   });
+
+  console.log(filename)
+
   return filename
 }
 

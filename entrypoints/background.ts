@@ -13,16 +13,9 @@ export default defineBackground(() => {
 
     if (type === "SAVE_FILE") {
 
-      if(trimHandle){
-        handle = handle.slice(1)
-      }
 
-      let fileName= parseFilenameTemplate(filenameTemplate, handle, imgId)
-      if (isAuthorSorted) {
-        fileName = `${handle}/${imgId}`
-        alwaysSaveAs = false
-      }
-
+      let fileName= parseFilenameTemplate(filenameTemplate, handle, imgId, trimHandle, isAuthorSorted)
+      console.log(fileName)
       await browser.downloads.download({
         url: src,
         filename:`${fileName}.${fileExtension}`,
