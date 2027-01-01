@@ -2,7 +2,7 @@ import { createElement } from "react";
 
 export default defineContentScript({
   matches: ["https://x.com/*"],
-  runAt:"document_start",
+  runAt:"document_idle",
   main() {
     
     function getHandle(post: HTMLElement){

@@ -1,6 +1,6 @@
 {
   "name": "yoink",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Twitter image downloader, with the author's handle in the filename",
   "type": "module",

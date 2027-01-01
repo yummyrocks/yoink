@@ -13,7 +13,6 @@ export default defineBackground(() => {
 
     if (type === "SAVE_FILE") {
 
-
       let fileName= parseFilenameTemplate(filenameTemplate, handle, imgId, trimHandle, isAuthorSorted)
       console.log(fileName)
       await browser.downloads.download({
